@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>轻听 · 英文自我介绍</title><body style="font:16px system-ui;color:#242939;margin:12vh 8vw"><h2 style="color:#ed5436">轻听 · 英文自我介绍</h2><p id="status">正在载入慢速跟读音频…</p><script>
+(async()=>{
+const note=document.querySelector('#status')
+const token=location.hash.slice(1).match(/^[0-9a-f]{32}/)
+if(!token){note.textContent='请打开完整分享链接，包含 # 后面的部分。';return}
+try{
+const raw=Uint8Array.from(token[0].match(/../g),x=>parseInt(x,16))
+const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+const bytes=new Uint8Array(await (await fetch('./lesson.bin')).arrayBuffer())
+const doc=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12)))
+document.open();document.write(doc);document.close()
+}catch(err){note.textContent='载入失败，请在 Safari 或 Chrome 中重新打开完整的分享链接。'}
+})()
+</script></body></html>
